@@ -6,11 +6,12 @@
 
 export const config  = {
     // 面板类型配置 - 请选择您使用的面板类型
-    PANEL_TYPE: 'Xiao-V2board', // 可选值: 'V2board', 'Xiao-V2board' 或 'Xboard'
+    PANEL_TYPE: 'usun-xboard', // 可选值: 'V2board', 'Xiao-V2board', 'Xboard' 或 'usun-xboard'
     // 说明:
     // 1. V2board: 标准V2board面板，使用默认请求格式
     // 2. Xiao-V2board: Xiao修改版面板，使用特殊格式的请求参数
     // 3. Xboard: Xboard面板
+    // 4. usun-xboard: 本项目类型，继承Xboard接口兼容行为，项目专属修改使用isUsunXboard()判断
 
     // =======================================================
 
@@ -28,11 +29,8 @@ export const config  = {
         // 静态URL模式下的基础URL (urlMode = 'static'时使用)
         // 支持字符串形式(单个API地址)或数组形式(多个备选API地址)
         // 多个地址时，会按顺序检测可用性，并使用第一个可用的地址
-        staticBaseUrl: [
-            'https://w5x8mu2a9943r.ezdemo.xyz/api/v1',
-            'https://skhsn6q4pnv95.ezdemo.xyz/api/v1',
-            'https://gy1v06omopzc8.ezdemo.xyz/api/v1'
-        ],
+        // 同源请求：开发时由本地代理转发，部署时由站点反向代理转发。
+        staticBaseUrl: '/api/v1',
       
         // 自动获取模式配置 (urlMode = 'auto'时使用)
         autoConfig: {
@@ -49,14 +47,14 @@ export const config  = {
 
     // 是否启用中间件代理API请求
     // 设置为true时，所有API请求将通过中间件转发
-    API_MIDDLEWARE_ENABLED: true,
+    API_MIDDLEWARE_ENABLED: false,
   
     //=======================================================
     // 中间件服务器URL (不含路径) 开源地址 https://github.com/codeman857/EZ-Encrypt-Middleware
-    API_MIDDLEWARE_URL: 'https://d2ijw202als7c.ezdemo.xyz',
+    API_MIDDLEWARE_URL: '',
   
     // 中间件加密KEY必须是16位的16进制字符串，必须和中间件key保持一致 在线生成地址 https://www.bejson.com/math/hex_gen/
-    API_MIDDLEWARE_KEY: '4c6f8e5f9467dc71',
+    API_MIDDLEWARE_KEY: '',
     //=======================================================
 
     // 中间件路由前缀 (与中间件服务器配置保持一致)
@@ -66,8 +64,8 @@ export const config  = {
 
     // ====================  网站基础配置  ====================
     SITE_CONFIG: {
-        siteName: 'EZ THEME',
-        siteDescription: 'EZ UI',
+        siteName: 'HoldVPN',
+        siteDescription: 'Hold Site',
         // copyright会自动使用当前年份
         copyright: `© ${new Date().getFullYear()} EZ THEME. All Rights Reserved.`,
 
@@ -224,16 +222,16 @@ export const config  = {
         // 下单前二次确认
         confirmOrder: true,
         // 下单前二次确认内容
-        confirmOrderContent: "<p><strong style='color: red'>无法提供相关教程和使用说明。</strong></p><p><strong style='color: red'>不会使用请勿购买，没有退款政策</strong></p>",
+        confirmOrderContent: "<p><strong style='color: red'>使用可以参考本站文档栏目,没有详细的使用教程。</strong></p><p><strong style='color: red'>不会使用请勿购买，没有退款政策</strong></p>",
 
     },
     // 仪表盘页面配置
     DASHBOARD_CONFIG: {
         // 是否在欢迎卡片中显示用户邮箱 (true=显示, false=隐藏)
-        showUserEmail: false,
+        showUserEmail: true,
 
         // 是否为导入订阅按钮添加高光效果和填充底色 (true=添加效果, false=不添加效果)
-        importButtonHighlightBtnbgcolor: false,
+        importButtonHighlightBtnbgcolor: true,
 
         // ===============================
 
@@ -352,8 +350,8 @@ export const config  = {
 
     // 授权的前端域名列表 (新增)
     AUTHORIZED_DOMAINS: [
-        "test.eztheme.test",
-        "test1.eztheme.test",
+        "vpn.holdsite.top",
+        "holdsite.top",
     ],
 
     // 验证码配置
@@ -524,7 +522,7 @@ export const config  = {
     // 节点列表配置
     NODES_CONFIG: {
         // 是否显示节点倍率 (true=显示, false=隐藏，若此处为false则allowViewNodeInfo也会为false)
-        showNodeRate: true,
+        showNodeRate: false,
 
         // 是否显示节点详细信息（主机和端口）
         showNodeDetails: false,

@@ -267,6 +267,8 @@ export default {
         manageProfile: 'Manage profile'
     },
     nodes: {
+        nativeSource: 'Native',
+        status: { online: 'Online', offline: 'Offline', unknown: 'Status unknown' },
         title: 'Node List',
         loading: 'Loading nodes...',
         noNodes: 'No nodes available',

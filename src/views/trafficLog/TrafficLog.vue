@@ -1,6 +1,7 @@
 ﻿<template>
+  <UnifiedTrafficLog v-if="unifiedTraffic" />
 
-  <div class="trafficlog-container">
+  <div v-else class="trafficlog-container">
 
 
     
@@ -235,6 +236,9 @@ import { getTrafficLog } from '@/api/trafficLog';
 import { formatTraffic, formatDate } from '@/utils/formatters';
 
 import { TRAFFICLOG_CONFIG } from '@/utils/baseConfig';
+import { detectProviderBridge } from '@/utils/pluginCapabilities';
+import UnifiedTrafficLog from './UnifiedTrafficLog.vue';
+const unifiedTraffic = ref(false);
 
 
 
@@ -750,7 +754,14 @@ const setupThemeObserver = () => {
 
 
 
-onMounted(() => {
+onMounted(async () => {
+  try {
+    unifiedTraffic.value = await detectProviderBridge();
+  } catch (error) {
+    // 聚合页已有错误提示及重试入口，探测失败不能展示不完整的原生流量。
+    unifiedTraffic.value = true;
+  }
+  if (unifiedTraffic.value) return;
 
 
 

@@ -37,7 +37,7 @@ const isObject = item => {
 
 
 // 获取面板类型的常量
-// 可选值: 'V2board', 'Xiao-V2board' 或 'Xboard'
+// 可选值: 'V2board', 'Xiao-V2board', 'Xboard' 或 'usun-xboard'
 export const PANEL_TYPE = getConfig('PANEL_TYPE', 'V2board');
 
 // 判断是否为Xiao-V2board面板
@@ -45,9 +45,14 @@ export const isXiaoV2board = () => {
     return PANEL_TYPE === 'Xiao-V2board';
 };
 
-// 判断是否为Xboard面板
+// 判断是否为本项目面板，仅用于项目专属逻辑；插件功能仍需检查后端能力
+export const isUsunXboard = () => {
+    return PANEL_TYPE === 'usun-xboard';
+};
+
+// 判断是否兼容Xboard接口，包含本项目类型
 export const isXboard = () => {
-    return PANEL_TYPE === 'Xboard';
+    return PANEL_TYPE === 'Xboard' || isUsunXboard();
 };
 
 // 获取API基础URL的函数

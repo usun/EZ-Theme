@@ -3,8 +3,30 @@
   "version": "v0.3.8",
   "private": true,
   "scripts": {
+    "dev": "vue-cli-service serve",
     "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build"
+    "build": "vue-cli-service build",
+    "check:env": "node scripts/check-environment.cjs",
+    "verify:build": "node scripts/verify-build.cjs",
+    "verify:proxy": "node scripts/verify-proxy.cjs",
+    "verify:panels": "node --experimental-vm-modules scripts/verify-panel-types.cjs"
+  },
+  "packageManager": "npm@11.8.0",
+  "engines": {
+    "node": "25.6.0",
+    "npm": "11.8.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "25.6.0",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": "11.8.0",
+      "onFail": "error"
+    }
   },
   "keywords": [],
   "author": "",
@@ -69,6 +91,7 @@
     "webpack-obfuscator": "^3.5.1"
   },
   "volta": {
-    "node": "20.19.6"
+    "node": "25.6.0",
+    "npm": "11.8.0"
   }
 }

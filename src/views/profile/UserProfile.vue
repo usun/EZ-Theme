@@ -380,7 +380,7 @@
 
         <!-- Telegram通信 -->
 
-        <div class="profile-card" v-if="(telegramConfig?.telegram_discuss_link || (telegramBotInfo && telegramBotInfo.username)) && !loadingTelegram">
+        <div class="profile-card" v-if="showTelegramCard">
 
           <div class="card-header">
 
@@ -404,6 +404,10 @@
 
             </div>
 
+            <div v-if="independentProfileLoading && telegramError" class="device-error" role="alert">
+              <p>{{ telegramError }}</p>
+              <button class="refresh-btn" @click="fetchTelegramInfo">{{ $t('common.retry') }}</button>
+            </div>
 
 
             <!-- 正常状态 -->
@@ -448,9 +452,15 @@
 
           <div class="settings-content">
 
+            <p v-if="independentProfileLoading && loadingSubscription" role="status">{{ $t('common.loading') }}</p>
+            <div v-else-if="independentProfileLoading && subscriptionError" class="device-error" role="alert">
+              <p>{{ subscriptionError }}</p>
+              <button class="refresh-btn" @click="fetchSubscribeInfo">{{ $t('common.retry') }}</button>
+            </div>
+
             <div class="action-buttons">
 
-              <button class="action-btn danger" @click="showResetModal = true">
+              <button class="action-btn danger" :disabled="independentProfileLoading && loadingSubscription" @click="showResetModal = true">
 
                 <IconRefresh :size="18" />
 
@@ -941,7 +951,10 @@ import useToast from '@/hooks/useToast';
 
 import { reloadMessages } from '@/i18n';
 
-import { DASHBOARD_CONFIG, PROFILE_CONFIG } from '@/utils/baseConfig';
+import { DASHBOARD_CONFIG, PROFILE_CONFIG, isUsunXboard } from '@/utils/baseConfig';
+
+// 仅项目模式使用分区加载，其他面板保留原有初始化行为。
+const independentProfileLoading = isUsunXboard();
 
 
 
@@ -986,6 +999,8 @@ const remindAutoRenewal = ref(false);
 const supportsAutoRenewal = ref(false);
 
 const subscriptionUrl = ref('');
+const loadingSubscription = ref(false);
+const subscriptionError = ref('');
 
 
 
@@ -1004,6 +1019,13 @@ const loadingTelegram = ref(false);
 const telegramError = ref('');
 
 const showTelegramBotModal = ref(false);
+
+const showTelegramCard = computed(() => {
+  const hasContent = !!(telegramConfig.value?.telegram_discuss_link || telegramBotInfo.value?.username);
+  return independentProfileLoading
+    ? hasContent || loadingTelegram.value || !!telegramError.value
+    : hasContent && !loadingTelegram.value;
+});
 
 
 
@@ -1079,7 +1101,7 @@ const router = useRouter();
 
 
 
-const fetchUserInfo = async (showLoading = true) => {
+const fetchUserInfo = async (showLoading = true, refreshSubscription = true) => {
 
   if (showLoading) {
 
@@ -1113,7 +1135,13 @@ const fetchUserInfo = async (showLoading = true) => {
 
 
 
-      await fetchSubscribeInfo();
+      if (refreshSubscription) {
+        if (independentProfileLoading) {
+          void fetchSubscribeInfo();
+        } else {
+          await fetchSubscribeInfo();
+        }
+      }
 
     } else {
 
@@ -1133,7 +1161,7 @@ const fetchUserInfo = async (showLoading = true) => {
 
   } finally {
 
-    if (showLoading && !loadingTelegram.value && !loadingSessions.value) {
+    if (showLoading && (independentProfileLoading || (!loadingTelegram.value && !loadingSessions.value))) {
 
       loading.value = false;
 
@@ -1199,6 +1227,9 @@ watch(() => route.query, (newQuery) => {
 
 const fetchSubscribeInfo = async () => {
 
+  loadingSubscription.value = true;
+  subscriptionError.value = '';
+
   try {
 
     const response = await getUserSubscribe();
@@ -1207,12 +1238,19 @@ const fetchSubscribeInfo = async () => {
 
       subscriptionUrl.value = response.data.subscribe_url || '';
 
+    } else if (independentProfileLoading) {
+      throw new Error(t('common.unknownError'));
     }
 
   } catch (err) {
 
     console.error('Failed to fetch subscribe info:', err);
 
+    if (independentProfileLoading) {
+      subscriptionError.value = t('common.networkError');
+    }
+  } finally {
+    loadingSubscription.value = false;
   }
 
 };
@@ -1237,11 +1275,18 @@ const fetchTelegramInfo = async () => {
 
     }
 
+    if (independentProfileLoading) {
+      if (!configResponse?.data) throw new Error(t('profile.telegramError'));
+      if (![true, 1, '1'].includes(telegramConfig.value.is_telegram)) {
+        telegramBotInfo.value = null;
+        return;
+      }
+    }
 
 
     try {
 
-      const botResponse = await getTelegramBotInfo();
+      const botResponse = await getTelegramBotInfo(independentProfileLoading ? { timeout: 5000 } : undefined);
 
       if (botResponse && botResponse.data) {
 
@@ -1263,6 +1308,8 @@ const fetchTelegramInfo = async () => {
 
       telegramBotInfo.value = null;
 
+      if (independentProfileLoading) telegramError.value = t('profile.telegramError');
+
     }
 
   } catch (err) {
@@ -1272,6 +1319,8 @@ const fetchTelegramInfo = async () => {
     telegramConfig.value = null;
 
     telegramBotInfo.value = null;
+
+    if (independentProfileLoading) telegramError.value = t('profile.telegramError');
 
   } finally {
 
@@ -1921,6 +1970,15 @@ const formatTimestamp = (timestamp) => {
 
 
 onMounted(() => {
+
+  if (independentProfileLoading) {
+    // 主体只等待用户资料；辅助请求各自显示加载和失败状态。
+    void fetchUserInfo(true, false);
+    void fetchSubscribeInfo();
+    if (PROFILE_CONFIG.showRecentDevices) void fetchActiveSessions();
+    void fetchTelegramInfo();
+    return;
+  }
 
   loading.value = true;
   Promise.all([

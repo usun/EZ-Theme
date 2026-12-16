@@ -72,6 +72,10 @@ API_CONFIG: {
 新版 Xboard 支持礼品卡兑换。如需显示入口，可同时设置
 `PROFILE_CONFIG.showGiftCardRedeem` 为 `true`。
 
+本项目默认使用 `PANEL_TYPE: 'usun-xboard'`，继承 `Xboard` 的请求编码、礼品卡接口和百分比优惠券计算行为。连接其他面板时，仍可选择原有的 `V2board`、`Xiao-V2board` 或 `Xboard`；API 地址及中间件继续由原有配置定义。
+
+开发时，从 `@/utils/baseConfig` 导入 `isXboard()` 判断 Xboard 接口兼容行为，导入 `isUsunXboard()` 判断本项目专属逻辑。`usun-xboard` 不代表已安装或启用 ProviderBridge，插件入口还须依据后端实际能力与用户权益显示。
+
 ---
 ## 🛠️ 开始使用
 

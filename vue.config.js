@@ -139,5 +139,20 @@ module.exports = defineConfig({
     index: { entry: "src/main.js", template: "public/index.html", filename: "index.html", title: process.env.VUE_APP_TITLE },
   },
 
-  devServer: { client: { overlay: false } },
+  devServer: {
+    host: '127.0.0.1',
+    port: Number(process.env.DEV_PORT || 8080),
+    client: { overlay: false },
+    proxy: {
+      '^/api': {
+        target: process.env.DEV_PROXY_TARGET || 'http://127.0.0.1:7001',
+        changeOrigin: true,
+      },
+      // Xboard订阅短链接不在/api下，须保留原路径及查询参数转发给后端。
+      '^/s/': {
+        target: process.env.DEV_PROXY_TARGET || 'http://127.0.0.1:7001',
+        changeOrigin: true,
+      },
+    },
+  },
 });

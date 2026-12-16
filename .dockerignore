@@ -1,0 +1,18 @@
+# 仅发送构建需要的文件，排除本机依赖、产物、Git 与私有配置。
+**
+!Dockerfile
+!.dockerignore
+!package.json
+!package-lock.json
+!.npmrc
+!.env.production
+!babel.config.js
+!vue.config.js
+!src/
+!src/**
+!public/
+!public/**
+!scripts/
+!scripts/**
+!docker/
+!docker/**

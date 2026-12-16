@@ -267,6 +267,8 @@ export default {
         manageProfile: '管理个人资料'
     },
     nodes: {
+        nativeSource: '自建',
+        status: { online: '在线', offline: '离线', unknown: '状态未知' },
         title: '节点列表',
         loading: '正在加载节点...',
         noNodes: '暂无可用节点',

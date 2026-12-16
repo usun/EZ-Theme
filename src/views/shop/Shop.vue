@@ -346,9 +346,9 @@
 
               
 
-              <!-- HTML格式内容 -->
+              <!-- Markdown 与历史 HTML 格式内容 -->
 
-              <div v-else class="html-content" v-html="plan.content"></div>
+              <PlanDescription v-else class="html-content" :content="plan.content" />
 
             </div>
 
@@ -422,6 +422,8 @@ import { SHOP_CONFIG } from '@/utils/baseConfig';
 
 import ShopPopup from '@/components/shop/ShopPopup.vue';
 
+import PlanDescription from '@/components/shop/PlanDescription.vue';
+
 import {
 
   IconRocket,
@@ -480,7 +482,9 @@ export default {
 
     IconCircleCheck,
 
-    ShopPopup
+    ShopPopup,
+
+    PlanDescription
 
   },
 
@@ -1789,6 +1793,8 @@ export default {
     
 
     .plan-card {
+
+      min-width: 0;
 
       background-color: var(--card-bg-color);
 

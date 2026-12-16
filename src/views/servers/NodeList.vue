@@ -68,7 +68,7 @@
 
             <div class="node-status">
 
-              <div class="status-indicator" :class="{ 'online': node.is_online === 1 }"></div>
+              <div class="status-indicator" :class="getNodeStatus(node)" role="img" :aria-label="t('nodes.status.' + getNodeStatus(node))" :title="t('nodes.status.' + getNodeStatus(node))"></div>
 
             </div>
 
@@ -91,6 +91,8 @@
                 <!-- 节点类型标签 -->
 
                 <span class="node-tag type-tag">{{ node.type }}</span>
+
+                <span v-if="node.source === 'vox'" class="node-tag">{{ t('nodes.status.unknown') }}</span>
 
                 
 
@@ -118,7 +120,7 @@
 
               <!-- 节点主机信息 -->
 
-              <p class="node-host" v-if="showNodeDetails">{{ node.host }}:{{ node.port }}</p>
+              <p class="node-host" v-if="showNodeDetails && canViewNodeDetails(node)">{{ node.host }}:{{ node.port }}</p>
 
             </div>
 
@@ -126,7 +128,7 @@
 
             <!-- 更多按钮 - 仅当配置允许显示节点倍率和允许查看节点详情时显示 -->
 
-            <div v-if="showNodeRate && allowViewNodeInfo" class="node-actions">
+            <div v-if="showNodeRate && allowViewNodeInfo && canViewNodeDetails(node)" class="node-actions">
 
               <button class="more-btn" @click="openNodeDetail(node)">
 
@@ -200,6 +202,8 @@ import {
 
 import { fetchServerNodes } from '@/api/servers';
 
+import { getNodeStatus, canViewNodeDetails } from '@/utils/nodeDisplay';
+
 import { getUserInfo } from '@/api/user';
 
 
@@ -244,6 +248,8 @@ const selectedNode = ref(null);
 
 const openNodeDetail = (node) => {
 
+  if (!canViewNodeDetails(node)) return;
+
   selectedNode.value = node;
 
   showDetailModal.value = true;
@@ -280,11 +286,11 @@ const fetchUserInfo = async () => {
 
   } catch (err) {
 
-    console.error('Failed to fetch user info:', err);
+    console.error('获取用户信息失败：', err);
 
     if ($toast) {
 
-      $toast.error(t('common.userInfoError') || '获取用户信息失败');
+      $toast.showToast(t('nodes.userInfoError') || '获取用户信息失败', 'error');
 
     }
 
@@ -299,6 +305,8 @@ const fetchNodes = async () => {
   loading.value = true;
 
   error.value = '';
+
+  nodes.value = [];
 
 
 
@@ -320,7 +328,7 @@ const fetchNodes = async () => {
 
   } catch (err) {
 
-    console.error('Failed to fetch nodes:', err);
+    console.error('获取节点列表失败：', err);
 
     error.value = err.response?.message || (err && err.message ? err.message : t('common.networkError') || '网络错误');
 
@@ -328,7 +336,7 @@ const fetchNodes = async () => {
 
     if ($toast) {
 
-      $toast.error(error.value);
+      $toast.showToast(error.value, 'error');
 
     }
 
@@ -565,6 +573,12 @@ onMounted(() => {
 
         animation: pulse 2s infinite;
 
+      }
+
+      &.unknown {
+        background-color: transparent;
+        border: 2px solid var(--text-muted, #999);
+        box-sizing: border-box;
       }
 
     }

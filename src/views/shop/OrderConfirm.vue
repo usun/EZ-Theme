@@ -132,9 +132,9 @@
 
                 
 
-                <!-- HTML格式内容 -->
+                <!-- Markdown 与历史 HTML 格式内容 -->
 
-                <div v-else class="html-content" v-html="plan.content"></div>
+                <PlanDescription v-else class="html-content" :content="plan.content" />
 
               </div>
 
@@ -479,6 +479,8 @@ import { isXboard, ORDER_CONFIG } from '@/utils/baseConfig';
 
 import CommonDialog from '@/components/popup/CommonDialog.vue';
 
+import PlanDescription from '@/components/shop/PlanDescription.vue';
+
 import {
 
   IconCheck,
@@ -519,7 +521,9 @@ export default {
 
     IconAlertTriangle,
 
-    CommonDialog
+    CommonDialog,
+
+    PlanDescription
 
   },
 

@@ -700,6 +700,8 @@ import {
 import {useRouter} from 'vue-router';
 import {useI18n} from 'vue-i18n';
 import {CLIENT_CONFIG, DASHBOARD_CONFIG, isXiaoV2board, SITE_CONFIG} from '@/utils/baseConfig';
+import {detectProviderBridge} from '@/utils/pluginCapabilities';
+import {getClientSubscriptionUrl} from '@/utils/clientSubscription';
 import {
   IconAlertTriangle,
   IconBox,
@@ -743,6 +745,8 @@ import {
 } from '@tabler/icons-vue';
 import CommonDialog from '@/components/popup/CommonDialog.vue';
 import {getNotices, getSubscribe, getUserConfig, getUserInfo, getUserStats, setNextPeriod} from '@/api/dashboard';
+import { getTrafficSummary } from '@/api/trafficLog';
+import { remainingTrafficText } from '@/utils/trafficDisplay';
 import {useToast} from '@/composables/useToast';
 import {submitOrder} from '@/api/shop';
 import MarkdownIt from 'markdown-it';
@@ -958,6 +962,9 @@ export default {
       userPlan: true,
       subscribe: true
     });
+
+    // 运行时探测 ProviderBridge；插件停用时仪表盘按原生接口展示。
+    const providerBridgeEnabled = ref(false);
 
     const waterAnimationState = reactive({
       canAnimate: false,
@@ -1285,6 +1292,13 @@ export default {
 
 
     const fetchSubscribe = async () => {
+      try {
+        providerBridgeEnabled.value = await detectProviderBridge();
+      } catch (error) {
+        providerBridgeEnabled.value = null;
+        userStats.remainingTraffic = '暂不可用';
+        console.error('查询平台能力失败：', error);
+      }
       // 如果showResetTrafficButton为true，强制执行（跳过缓存逻辑）
       // if (showResetTrafficButton.value) {
       //   // 强制执行，但仍要防止并发
@@ -1331,7 +1345,7 @@ export default {
           if (subscribe.transfer_enable) {
             userPlan.value.totalTraffic = formatTraffic(subscribe.transfer_enable);
           }
-          if (subscribe.transfer_enable && subscribe.u !== undefined && subscribe.d !== undefined) {
+          if (providerBridgeEnabled.value === false && subscribe.transfer_enable && subscribe.u !== undefined && subscribe.d !== undefined) {
             const usedTraffic = subscribe.u + subscribe.d;
             const remainingTraffic = Math.max(0, subscribe.transfer_enable - usedTraffic);
             userStats.remainingTraffic = formatTraffic(remainingTraffic);
@@ -1371,6 +1385,16 @@ export default {
       } catch (error) {
         console.error('获取订阅信息失败:', error);
       } finally {
+        if (providerBridgeEnabled.value) {
+          try {
+            const { data: summary } = await getTrafficSummary();
+            userStats.remainingTraffic = remainingTrafficText(summary, formatTraffic);
+            userPlan.value.totalTraffic = summary.unlimited ? '不限流量' : formatTraffic(summary.quota_bytes);
+          } catch (error) {
+            userStats.remainingTraffic = '暂不可用';
+            console.error('获取流量摘要失败：', error);
+          }
+        }
         loading.subscribe = false;
       }
     };
@@ -1558,13 +1582,15 @@ export default {
         return;
       }
 
-      const subscribeUrl = userPlan.value.subscribeUrl;
       const siteName = SITE_CONFIG.siteName || '订阅';
 
       let url = '';
       let shouldUseCurrentWindow = true;
 
       try {
+        const subscribeUrl = providerBridgeEnabled.value
+            ? getClientSubscriptionUrl(userPlan.value.subscribeUrl, clientType)
+            : userPlan.value.subscribeUrl;
         switch (clientType) {
           case 'shadowrocket':
             url = `shadowrocket://add/sub://${window.btoa(subscribeUrl).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}?remark=${encodeURIComponent(siteName)}`;

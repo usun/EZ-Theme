@@ -1,6 +1,5 @@
 # 忽略 node_modules 目录
 node_modules/
-package-lock.json
 
 # 忽略打包输出目录
 dist/
@@ -12,6 +11,11 @@ build/
 # 忽略本地配置文件
 .env
 .env.*
+!.env.development
+!.env.production
+
+# 本地服务日志和构建校验报告
+.local/
 
 # 忽略 macOS 和 Windows 系统文件
 .DS_Store

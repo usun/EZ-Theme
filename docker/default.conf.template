@@ -1,0 +1,63 @@
+# 外层 HTTPS 代理传入协议；直接访问时使用当前请求协议。
+map $http_x_forwarded_proto $frontend_forwarded_proto {
+    default $scheme;
+    http http;
+    https https;
+}
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    # 上传限制由后端接口决定，避免新增代理的默认限制影响主题或附件上传。
+    client_max_body_size 0;
+
+    # Docker 内置 DNS 允许后端容器重建后重新解析服务名。
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $xboard_backend "${XBOARD_UPSTREAM}";
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location = / {
+        add_header Cache-Control "no-cache";
+        try_files /index.html =404;
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    location = /landingpage.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    location ^~ /static/ {
+        expires 7d;
+        try_files $uri =404;
+    }
+
+    location ^~ /images/ {
+        expires 1h;
+        try_files $uri =404;
+    }
+
+    # 当前用户端采用 Hash 路由。其余路径保留给原生管理端、API、订阅、
+    # 支付回调和插件页面，避免错误地将业务请求回退成用户端 HTML。
+    location / {
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Proto $frontend_forwarded_proto;
+        proxy_pass $xboard_backend$request_uri;
+    }
+}

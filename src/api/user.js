@@ -162,13 +162,15 @@ export function getCommConfig() {
 
 
 
-export function getTelegramBotInfo() {
+export function getTelegramBotInfo(options = {}) {
 
     return request({
 
         url: '/user/telegram/getBotInfo',
 
-        method: 'get'
+        method: 'get',
+
+        ...(options.timeout ? { timeout: options.timeout } : {})
 
     });
 
