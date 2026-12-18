@@ -17,5 +17,5 @@ if (!['http:', 'https:'].includes(backend.protocol) || backend.pathname !== '/' 
 module.exports = {
   root,
   backend,
-  devPort: Number(process.env.DEV_PORT || 8080),
+  devPort: Number(process.env.DEV_PORT || 80),
 };

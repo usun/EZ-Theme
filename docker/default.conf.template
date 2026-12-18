@@ -5,23 +5,41 @@ map $http_x_forwarded_proto $frontend_forwarded_proto {
     https https;
 }
 
+# HTTP 全部跳转到 HTTPS；/healthz 保留在 80 供容器健康检查使用。
 server {
-    listen 8080;
+    listen 80;
     server_name _;
-    root /usr/share/nginx/html;
     server_tokens off;
-    # 上传限制由后端接口决定，避免新增代理的默认限制影响主题或附件上传。
-    client_max_body_size 0;
-
-    # Docker 内置 DNS 允许后端容器重建后重新解析服务名。
-    resolver 127.0.0.11 valid=10s ipv6=off;
-    set $xboard_backend "${XBOARD_UPSTREAM}";
 
     location = /healthz {
         access_log off;
         default_type text/plain;
         return 200 "ok\n";
     }
+
+    location / {
+        return 301 https://$http_host$request_uri;
+    }
+}
+
+# HTTPS 源站：Cloudflare Full (strict) 回源验证 Origin 证书。
+server {
+    listen 443 ssl;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    # 上传限制由后端接口决定，避免新增代理的默认限制影响主题或附件上传。
+    client_max_body_size 0;
+
+    ssl_certificate     /etc/nginx/ssl/origin.crt;
+    ssl_certificate_key /etc/nginx/ssl/origin.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    # Docker 内置 DNS 允许后端容器重建后重新解析服务名。
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $xboard_backend "${XBOARD_UPSTREAM}";
 
     location = / {
         add_header Cache-Control "no-cache";

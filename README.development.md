@@ -58,7 +58,7 @@ npm run dev
 
 ```dotenv
 DEV_PROXY_TARGET=http://127.0.0.1:7002
-DEV_PORT=80
+DEV_PORT=8080
 ```
 
 修改配置后重启开发服务器。`DEV_PROXY_TARGET` 应为服务地址，不附带 `/api/v1`。

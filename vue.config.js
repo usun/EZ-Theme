@@ -141,7 +141,7 @@ module.exports = defineConfig({
 
   devServer: {
     host: '127.0.0.1',
-    port: Number(process.env.DEV_PORT || 8080),
+    port: Number(process.env.DEV_PORT || 80),
     client: { overlay: false },
     proxy: {
       '^/api': {
