@@ -1,5 +1,6 @@
 * text=auto
-*.js text eol=lf
+*.sh text eol=lf        # shell 脚本统一 LF（在 Linux/Mac 运行）
+*.js text eol=lf        # 前端源码统一 LF
 *.cjs text eol=lf
 *.vue text eol=lf
 *.json text eol=lf
@@ -8,3 +9,8 @@
 .env.* text eol=lf
 .node-version text eol=lf
 .npmrc text eol=lf
+*.bat text eol=crlf     # Windows 批处理用 CRLF
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
