@@ -619,6 +619,13 @@
               </div>
               <div class="option-name">OpenWrt</div>
             </div>
+
+            <div class="download-option" v-if="clientConfig.showHarmonyOS" @click="downloadClient('harmonyos')">
+              <div class="option-icon harmonyos">
+                <IconDeviceMobile :size="32"/>
+              </div>
+              <div class="option-name">HarmonyOS</div>
+            </div>
           </div>
         </div>
       </div>
@@ -719,6 +726,7 @@ import {
   IconCopy,
   IconCrosshair,
   IconDeviceDesktop,
+  IconDeviceMobile,
   IconEye,
   IconEyeOff,
   IconFileText,
@@ -843,6 +851,7 @@ export default {
     IconRocket,
     IconWaveSine,
     IconDeviceDesktop,
+    IconDeviceMobile,
     IconCrosshair,
     IconPackage,
     IconMoon,
@@ -2331,6 +2340,11 @@ export default {
           &.openwrt {
             background-color: rgba(0, 136, 204, 0.1);
             color: #0088cc;
+          }
+
+          &.harmonyos {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
           }
         }
 

@@ -633,7 +633,13 @@ const router = createRouter({
 
   routes,
 
-  scrollBehavior() {
+  scrollBehavior(to) {
+
+    // 带 anchor 的文档由 DocDetail 异步渲染后自行定位，避免自动回顶覆盖锚点。
+    if (to.query && to.query.anchor) {
+      return false;
+
+    }
 
     return { top: 0 };
 

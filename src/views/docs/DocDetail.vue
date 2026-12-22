@@ -96,7 +96,7 @@
 
 <script setup>
 
-import { ref, computed, onMounted, inject, nextTick, onUnmounted } from 'vue';
+import { ref, computed, onMounted, inject, nextTick, onUnmounted, watch } from 'vue';
 
 import { useI18n } from 'vue-i18n';
 
@@ -1157,6 +1157,20 @@ const formatDate = (timestamp) => {
 
 
 
+// 文档正文异步加载，需在内容渲染后按 query.anchor 定位到对应锚点。
+const scrollToAnchor = () => {
+  const anchor = route.query.anchor;
+  if (!anchor || typeof anchor !== 'string') return;
+
+  nextTick(() => {
+    const target = document.getElementById(anchor);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+};
+
+
 const fetchDocDetail = async () => {
 
   const docId = route.params.id;
@@ -1223,6 +1237,8 @@ const fetchDocDetail = async () => {
 
     loading.value = false;
 
+    scrollToAnchor();
+
   }
 
 };
@@ -1235,6 +1251,20 @@ onMounted(() => {
 
 });
 
+// 同一路由内切换锚点或文档 id 时，组件不会重新挂载，需手动响应。
+watch(
+  () => route.params.id,
+  () => {
+    fetchDocDetail();
+  }
+);
+
+watch(
+  () => route.query.anchor,
+  () => {
+    scrollToAnchor();
+  }
+);
 
 
 onUnmounted(() => {

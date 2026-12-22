@@ -64,8 +64,8 @@ export const config  = {
 
     // ====================  网站基础配置  ====================
     SITE_CONFIG: {
-        siteName: 'HoldVPN',
-        siteDescription: 'Hold Site',
+        siteName: 'HoldCloud',
+        siteDescription: 'HoldCloud，高性价比、高质量的机场选择，精品vpn服务。holdsite.top，一个值得信赖的站点，hold住值得！',
         // copyright会自动使用当前年份
         copyright: `© ${new Date().getFullYear()} EZ THEME. All Rights Reserved.`,
 
@@ -275,16 +275,18 @@ export const config  = {
         showMacOS: true,
         showWindows: true,
         showLinux: true,
-        showOpenWrt: true,
+        showOpenWrt: false,
+        showHarmonyOS: true,
 
         // 客户端下载链接  //可以改成文档链接直接在新标签页打开
         clientLinks: {
-            ios: 'https://apps.apple.com/app/xxx',
-            android: 'https://play.google.com/store/apps/xxx',
-            macos: 'https://github.com/xxx/releases/latest',
-            windows: 'https://github.com/xxx/releases/latest',
-            linux: 'https://github.com/xxx/releases/latest',
-            openwrt: 'https://github.com/xxx/releases/latest'
+            ios: 'https://holdsite.top/#/docs/7?anchor=iOS',
+            android: 'https://holdsite.top/#/docs/7?anchor=Android',
+            macos: 'https://holdsite.top/#/docs/7?anchor=MacOS',
+            windows: 'https://holdsite.top/#/docs/7?anchor=Windows',
+            linux: 'https://holdsite.top/#/docs/7?anchor=Linux',
+            openwrt: 'https://holdsite.top/#/docs/7?anchor=HarmonyOS',
+            harmonyos: 'https://holdsite.top/#/docs/7?anchor=HarmonyOS'
         },
 
         // 订阅导入客户端显示控制 部分面板不支持SingBox导入请您注意检查

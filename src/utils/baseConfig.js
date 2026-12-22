@@ -348,6 +348,7 @@ const DEFAULT_CLIENT_CONFIG = {
     showWindows: false,     // Windows客户端显示控制
     showLinux: false,       // Linux客户端显示控制
     showOpenWrt: false,     // OpenWrt客户端显示控制
+    showHarmonyOS: false,   // HarmonyOS客户端显示控制
 
     // 客户端下载链接
     clientLinks: {
@@ -356,7 +357,8 @@ const DEFAULT_CLIENT_CONFIG = {
         macos: 'https://github.com/xxx/releases/latest',     // MacOS客户端下载链接
         windows: 'https://github.com/xxx/releases/latest', // Windows客户端下载链接
         linux: 'https://github.com/xxx/releases/latest',     // Linux客户端下载链接
-        openwrt: 'https://github.com/xxx/releases/latest'  // OpenWrt客户端下载链接
+        openwrt: 'https://github.com/xxx/releases/latest',  // OpenWrt客户端下载链接
+        harmonyos: 'https://github.com/xxx/releases/latest'  // HarmonyOS客户端下载链接
     },
 
     // ===========================================================
