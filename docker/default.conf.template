@@ -66,6 +66,11 @@ server {
         try_files $uri =404;
     }
 
+    location ^~ /vpn/ {
+        expires 7d;
+        try_files $uri =404;
+    }
+
     # 当前用户端采用 Hash 路由。其余路径保留给原生管理端、API、订阅、
     # 支付回调和插件页面，避免错误地将业务请求回退成用户端 HTML。
     location / {
