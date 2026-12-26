@@ -7,6 +7,7 @@
         </div>
         <div class="card-body">
           <p class="">{{ $t('dashboard.welcomeDesc') }}</p>
+          <p v-if="$te('dashboard.welcomeRemind')" class="" v-html="$t('dashboard.welcomeRemind')"></p>
           <p v-if="userStats.userEmail && DASHBOARD_CONFIG.showUserEmail" class="user-email">
             <IconMail :size="16"/>
             <span>{{ userStats.userEmail }}</span>

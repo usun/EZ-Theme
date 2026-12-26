@@ -209,7 +209,7 @@ export const config  = {
             title: "用户须知",
 
             // 弹窗内容 (支持HTML)
-            content: "<p><strong>常规套餐默认每月订单日重置流量，您当月未用使用完的流量，不会累积到下个月</strong></p>",
+            content: "<p><strong>常规套餐默认每月订单日重置流量，您当月未用完的流量，不会累积到下个月；流量套餐没有时间限制，重复购买不会叠加流量，将直接覆盖原流量包。</strong></p>",
 
             // 冷却时间（小时），在此时间内不会再次显示弹窗
             cooldownHours: 0,
@@ -222,7 +222,7 @@ export const config  = {
         // 下单前二次确认
         confirmOrder: true,
         // 下单前二次确认内容
-        confirmOrderContent: "<p><strong style='color: red'>使用可以参考本站文档栏目,没有详细的使用教程。</strong></p><p><strong style='color: red'>不会使用请勿购买，没有退款政策</strong></p>",
+        confirmOrderContent: "<p><strong style='color: red'>使用可以参考本站帮助文档，里面有常见客户端的使用教程。</strong></p><p><strong style='color: red'>不会使用请勿购买，目前没有退款政策！</strong></p>",
 
     },
     // 仪表盘页面配置

@@ -179,6 +179,7 @@ export default {
     dashboard: {
         welcome: '欢迎回来',
         welcomeDesc: 'HoldCloud，高性价比、高质量的机场选择，精品vpn服务。holdsite.top，一个值得信赖的站点，hold住值得！',
+        welcomeRemind: '⚠️ 重要提醒：由于当前大陆网络环境变化，请务必牢记备用访问地址：🔗 https://holdsite.top，请及时关注官网发布的最新公告与通知，以便在特殊情况下保持正常访问。',
         siteAnnouncement: '网站公告',
         subscriptionInfo: '套餐信息',
         planName: '套餐名称',
@@ -495,7 +496,7 @@ export default {
     },
     shop: {
         title: '商店',
-        description: '查看并购买可用的套餐',
+        description: '选择适合你的服务方案：不同方案的有效期、流量和使用条件可能不同，请在确认前仔细阅读说明。',
         loading: '正在加载套餐...',
         filter: {
             all: '全部',
@@ -663,7 +664,7 @@ export default {
     },
     invite: {
         title: '我的返佣',
-        description: '邀请好友注册使用，获取佣金收入',
+        description: '邀请好友注册使用，可获取高额佣金收入！',
         stats: {
             registeredUsers: '已注册用户数',
             pendingCommission: '确认中的佣金',

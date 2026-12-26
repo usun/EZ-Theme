@@ -394,6 +394,11 @@
 
           
 
+          <!-- 下单提示 -->
+          <div class="order-notice">
+            下单提示：金额以实际支付金额为准，请核对优惠折扣、余额抵扣、套餐折抵及手续费。
+          </div>
+
           <!-- 操作按钮 -->
 
           <div class="action-buttons">
@@ -2476,6 +2481,18 @@ export default {
   
 
   
+
+  .order-notice {
+    margin: 20px 0 0 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background-color: rgba(220, 38, 38, 0.08);
+    border: 1px solid rgba(220, 38, 38, 0.35);
+    color: #dc2626;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
 
   .action-buttons {
 
